@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
+import { installationRate } from "../../lib/installation";
 import Link from "next/link";
 
 type RoomType = "apartment" | "house" | "office" | "server";
@@ -36,20 +37,21 @@ function getBasePrice(area: number, service: ServiceType): number {
   if (service === "repair") {
     return 1500;
   }
-  if (area <= 20) return 17000;
-  if (area <= 30) return 19000;
-  if (area <= 45) return 22000;
-  if (area <= 60) return 26000;
-  return 30000;
+  return installationRate(area)?.price ?? 30000;
 }
 
 function getRecommendedPower(area: number): string {
-  if (area <= 20) return "2,0–2,5 кВт (серия «07»)";
-  if (area <= 30) return "2,5–3,5 кВт (серия «09»–«12»)";
-  if (area <= 45) return "3,5–5,0 кВт (серия «12»–«18»)";
-  if (area <= 60) return "5,0–6,0 кВт (серия «18»–«24»)";
-  return "7,0+ кВт (серия «24»+)";
+  const rate = installationRate(area);
+  return rate ? `до ${rate.power} кВт` : "свыше 7 кВт, нужен индивидуальный подбор";
 }
+
+const defaultOptions = {
+  cableCanal: false,
+  highAltitude: false,
+  dismount: false,
+  protection: false,
+  interFloor: false,
+};
 
 export default function KalkulyatorPage() {
   const [step, setStep] = useState(1);
@@ -57,35 +59,23 @@ export default function KalkulyatorPage() {
   const [room, setRoom] = useState<RoomType>("apartment");
   const [area, setArea] = useState(30);
   const [trass, setTrass] = useState(3);
-  const [blockType, setBlockType] = useState<BlockType>("wall-inverter");
-  const [options, setOptions] = useState({
-    cableCanal: false,
-    highAltitude: false,
-    dismount: false,
-    protection: false,
-    interFloor: false,
-  });
-  const [total, setTotal] = useState(0);
-  const [animating, setAnimating] = useState(false);
+  const [blockType, setBlockType] = useState<BlockType>("wall-standard");
+  const [options, setOptions] = useState(defaultOptions);
 
   const toggleOption = (key: keyof typeof options) =>
     setOptions((prev) => ({ ...prev, [key]: !prev[key] }));
 
-  useEffect(() => {
-    let price = getBasePrice(area, service);
-    if (service === "install") {
-      const block = BLOCK_TYPES.find((b) => b.id === blockType);
-      price += block?.extra ?? 0;
-      if (trass > 3) price += (trass - 3) * 800;
-      if (options.cableCanal) price += trass * 300;
-      if (options.highAltitude) price += 3000;
-      if (options.dismount) price += 3500;
-      if (options.protection) price += 2500;
-      if (options.interFloor) price += 3500;
-    }
-    setAnimating(true);
-    setTimeout(() => { setTotal(price); setAnimating(false); }, 150);
-  }, [service, area, trass, blockType, options]);
+  let total = getBasePrice(area, service);
+  if (service === "install") {
+    const block = BLOCK_TYPES.find((b) => b.id === blockType);
+    total += block?.extra ?? 0;
+    if (trass > 3) total += (trass - 3) * 800;
+    if (options.cableCanal) total += trass * 300;
+    if (options.highAltitude) total += 3000;
+    if (options.dismount) total += 3500;
+    if (options.protection) total += 2500;
+    if (options.interFloor) total += 3500;
+  }
 
   const fmt = (n: number) => n.toLocaleString("ru-RU");
 
@@ -201,7 +191,7 @@ export default function KalkulyatorPage() {
                     <span className="text-2xl font-bold text-brand">{area} м²</span>
                   </div>
                   <input
-                    type="range" min={10} max={150} step={5}
+                    aria-label="Площадь помещения" type="range" min={10} max={150} step={5}
                     value={area}
                     onChange={(e) => setArea(Number(e.target.value))}
                     className="mt-3 w-full"
@@ -265,7 +255,7 @@ export default function KalkulyatorPage() {
                         <span className="text-2xl font-bold text-brand">{trass} м</span>
                       </div>
                       <input
-                        type="range" min={1} max={20} step={1}
+                        aria-label="Длина трассы" type="range" min={1} max={20} step={1}
                         value={trass}
                         onChange={(e) => setTrass(Number(e.target.value))}
                         className="mt-3 w-full"
@@ -363,7 +353,7 @@ export default function KalkulyatorPage() {
 
                 <div className="mt-8 rounded-2xl bg-brand-dark p-6 text-white">
                   <p className="text-sm text-white/60">Итоговая стоимость</p>
-                  <p className={`mt-1 text-5xl font-bold transition-all duration-300 ${animating ? "opacity-0 translate-y-2" : "opacity-100"}`}>
+                  <p className="mt-1 text-5xl font-bold">
                     от {fmt(total)} ₽
                   </p>
                   <p className="mt-2 text-sm text-white/60">
@@ -375,6 +365,12 @@ export default function KalkulyatorPage() {
 
                 <div className="mt-6 space-y-2">
                   <h3 className="font-semibold text-text-dark">Что входит в стоимость:</h3>
+                  {service === "repair" && (
+                    <p className="text-sm text-text-secondary">Выезд мастера и диагностика. Цена ремонта согласуется отдельно с зачётом диагностики.</p>
+                  )}
+                  {service === "service" && (
+                    <p className="text-sm text-text-secondary">Выезд мастера, чистка фильтров и промывка дренажа. Дополнительные работы согласуются после осмотра.</p>
+                  )}
                   {service === "install" && (
                     <ul className="space-y-1 text-sm text-text-secondary">
                       <li className="flex gap-2"><span className="text-brand">✓</span> Монтаж внутреннего и наружного блока</li>
@@ -404,14 +400,22 @@ export default function KalkulyatorPage() {
                     +7 (903) 952-21-77
                   </a>
                   <Link
-                    href="/kontakty"
+                    href="/kontakty#zayavka"
                     className="flex items-center justify-center rounded-xl border-2 border-brand py-4 font-semibold text-brand hover:bg-brand hover:text-white transition"
                   >
                     Оставить заявку
                   </Link>
                 </div>
 
-                <button onClick={() => { setStep(1); setOptions({ cableCanal:false, highAltitude:false, dismount:false, protection:false, interFloor:false }); }} className="mt-4 text-sm text-text-secondary hover:text-brand transition">
+                <button onClick={() => {
+                  setStep(1);
+                  setService("install");
+                  setRoom("apartment");
+                  setArea(30);
+                  setTrass(3);
+                  setBlockType("wall-standard");
+                  setOptions(defaultOptions);
+                }} className="mt-4 text-sm text-text-secondary hover:text-brand transition">
                   ← Начать заново
                 </button>
               </div>
@@ -423,7 +427,7 @@ export default function KalkulyatorPage() {
             {/* Live price */}
             <div className="rounded-2xl bg-brand-dark p-6 text-white sticky top-24">
               <p className="text-sm text-white/60">Предварительная стоимость</p>
-              <p className={`mt-1 text-4xl font-bold transition-all duration-300 ${animating ? "opacity-50" : "opacity-100"}`}>
+              <p className="mt-1 text-4xl font-bold">
                 от {fmt(total)} ₽
               </p>
               <div className="mt-4 space-y-2 text-sm text-white/70">

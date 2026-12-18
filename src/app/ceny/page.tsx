@@ -1,3 +1,4 @@
+import { installationRows } from "../../lib/installation";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { buildMetadata } from "../../lib/seo";
@@ -48,10 +49,7 @@ export default function CenyPage() {
           title="Монтаж сплит-систем под ключ"
           note="В стоимость включены: медная трасса до 3 м, расходные материалы, вакуумирование, тестирование и пуско-наладка"
           rows={[
-            { label: "до 2,5 кВт (до 25 м²)", price: "от 17 000 ₽" },
-            { label: "до 3,5 кВт (до 35 м²)", price: "от 19 000 ₽" },
-            { label: "до 5,0 кВт (до 50 м²)", price: "от 22 000 ₽" },
-            { label: "до 7,0 кВт (до 70 м²)", price: "от 26 000 ₽" },
+            ...installationRows,
             { label: "Мульти-сплит 2 внутренних блока", price: "от 28 000 ₽" },
           ]}
           unit="шт."

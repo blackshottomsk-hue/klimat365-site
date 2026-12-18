@@ -1,3 +1,4 @@
+import { installationRows } from "../../../lib/installation";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { buildMetadata } from "../../../lib/seo";
@@ -119,9 +120,7 @@ export default function MontazhPage() {
               </thead>
               <tbody className="divide-y divide-border">
                 {[
-                  ["Сплит-система", "до 2,5 кВт (до 25 м²)", "от 17 000 ₽"],
-                  ["Сплит-система", "до 3,5 кВт (до 35 м²)", "от 19 000 ₽"],
-                  ["Сплит-система", "до 5 кВт (до 50 м²)", "от 22 000 ₽"],
+                  ...installationRows.map(({ label, price }) => ["Сплит-система", label, price]),
                   ["Мульти-сплит", "2 внутренних блока", "от 28 000 ₽"],
                 ].map(([type, power, price]) => (
                   <tr key={type + power} className="hover:bg-background-light">

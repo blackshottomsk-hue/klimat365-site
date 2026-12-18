@@ -1,3 +1,4 @@
+import ContactForm from "../../components/sections/ContactForm";
 import type { Metadata } from "next";
 import CTASection from "../../components/sections/CTASection";
 import Card from "../../components/ui/Card";
@@ -60,58 +61,11 @@ export default function KontaktyPage() {
         <Container>
           <div className="grid gap-8 lg:grid-cols-2">
             <div>
-              <h2 className="text-2xl font-bold text-text-dark sm:text-3xl">Оставить заявку</h2>
+              <h2 id="zayavka" className="scroll-mt-28 text-2xl font-bold text-text-dark sm:text-3xl">Оставить заявку</h2>
               <p className="mt-2 text-sm text-text-secondary">
                 Заполните форму, и мастер свяжется с вами для согласования удобного времени визита.
               </p>
-              <form className="mt-6 space-y-4" action="#" method="POST">
-                <div>
-                  <label htmlFor="name" className="block text-sm font-medium text-text-dark">
-                    Ваше имя
-                  </label>
-                  <input
-                    type="text"
-                    id="name"
-                    name="name"
-                    placeholder="Иван Иванов"
-                    className="mt-1.5 w-full rounded-xl border border-border bg-white px-4 py-3 text-sm text-text-dark placeholder:text-text-secondary/60 outline-none focus:border-brand focus:ring-1 focus:ring-brand"
-                  />
-                </div>
-                <div>
-                  <label htmlFor="phone" className="block text-sm font-medium text-text-dark">
-                    Телефон <span className="text-brand">*</span>
-                  </label>
-                  <input
-                    type="tel"
-                    id="phone"
-                    name="phone"
-                    placeholder="+7 (___) ___-__-__"
-                    required
-                    className="mt-1.5 w-full rounded-xl border border-border bg-white px-4 py-3 text-sm text-text-dark placeholder:text-text-secondary/60 outline-none focus:border-brand focus:ring-1 focus:ring-brand"
-                  />
-                </div>
-                <div>
-                  <label htmlFor="message" className="block text-sm font-medium text-text-dark">
-                    Опишите задачу
-                  </label>
-                  <textarea
-                    id="message"
-                    name="message"
-                    rows={4}
-                    placeholder="Например: нужна установка кондиционера в спальню 18 м², район Мурино"
-                    className="mt-1.5 w-full resize-none rounded-xl border border-border bg-white px-4 py-3 text-sm text-text-dark placeholder:text-text-secondary/60 outline-none focus:border-brand focus:ring-1 focus:ring-brand"
-                  />
-                </div>
-                <button
-                  type="submit"
-                  className="w-full rounded-xl bg-brand px-6 py-3 text-sm font-semibold text-white transition hover:bg-brand/90"
-                >
-                  Отправить заявку
-                </button>
-                <p className="text-xs text-text-secondary">
-                  Нажимая кнопку, вы соглашаетесь с обработкой персональных данных.
-                </p>
-              </form>
+              <ContactForm />
             </div>
 
             <div>

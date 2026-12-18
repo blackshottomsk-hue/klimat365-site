@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import HeroCanvas from "./HeroCanvas";
 
@@ -8,14 +9,14 @@ export default function HeroSection() {
     <section style={{ position: "relative", overflow: "hidden", minHeight: "70vh", display: "flex", alignItems: "center", background: "#0a1628" }}>
 
       {/* Фоновое фото */}
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
+      <Image
+        fill
+        preload
+        sizes="100vw"
         src="/images/01-main-hero/1.png"
         alt=""
         aria-hidden="true"
         style={{
-          position: "absolute",
-          top: 0, left: 0, width: "100%", height: "100%",
           objectFit: "cover",
           objectPosition: "center center",
           zIndex: 0,
