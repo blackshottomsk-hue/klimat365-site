@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useState, type FormEvent } from "react";
+import { reachGoal } from "../../lib/metrikaGoals";
 import { contacts } from "../../lib/contacts";
 import { isContactPhone } from "../../lib/contactValidation";
 
@@ -33,6 +34,7 @@ export default function ContactForm() {
       });
       if (!response.ok) throw new Error("Contact request failed");
       setStatus("sent");
+      reachGoal("lead_success");
     } catch {
       setError(`Не удалось отправить заявку. Попробуйте ещё раз или позвоните по номеру ${contacts.phone}.`);
       setStatus("idle");

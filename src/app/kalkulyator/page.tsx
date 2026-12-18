@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
+import { reachGoal } from "../../lib/metrikaGoals";
 import { installationRate } from "../../lib/installation";
 import Link from "next/link";
 
@@ -79,7 +80,14 @@ export default function KalkulyatorPage() {
 
   const fmt = (n: number) => n.toLocaleString("ru-RU");
 
-  const nextStep = () => setStep((s) => Math.min(s + 1, 4));
+  const resultSeen = useRef(false);
+  const nextStep = () => {
+    if (step === 3 && !resultSeen.current) {
+      resultSeen.current = true;
+      reachGoal("calculator_complete");
+    }
+    setStep((s) => Math.min(s + 1, 4));
+  };
   const prevStep = () => setStep((s) => Math.max(s - 1, 1));
 
   return (
@@ -408,6 +416,7 @@ export default function KalkulyatorPage() {
                 </div>
 
                 <button onClick={() => {
+                  resultSeen.current = false;
                   setStep(1);
                   setService("install");
                   setRoom("apartment");
