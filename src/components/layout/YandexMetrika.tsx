@@ -2,9 +2,10 @@
 
 import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
+import { enableGoals } from "../../lib/metrikaGoals";
 
 const counter = 110061961;
-type Call = [number, "init" | "hit", ...unknown[]];
+type Call = [number, "init" | "hit" | "reachGoal", ...unknown[]];
 type Metrika = ((...args: Call) => void) & { a?: Call[]; l?: number };
 
 function loadMetrika(): Metrika {
@@ -44,6 +45,14 @@ export default function YandexMetrika() {
       });
     }
     previous.current = url;
+  }, [pathname]);
+  useEffect(() => {
+    if (!previous.current) return;
+    // The loaded tag may replace the initial queue function.
+    return enableGoals(goal => {
+      const target = window as Window & { ym?: Metrika };
+      target.ym?.(counter, "reachGoal", goal);
+    });
   }, [pathname]);
   return null;
 }
