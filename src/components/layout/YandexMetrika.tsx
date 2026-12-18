@@ -25,7 +25,7 @@ export default function YandexMetrika() {
   const pathname = usePathname();
   const previous = useRef("");
   useEffect(() => {
-    if (!pathname || !["klimat365.ru", "www.klimat365.ru"].includes(location.hostname)) return;
+    if (!pathname || !["klimat365.ru", "www.klimat365.ru", "klimat365.vercel.app"].includes(location.hostname)) return;
     const url = location.href.split("#")[0];
     if (previous.current === url) return;
     const ym = loadMetrika();
